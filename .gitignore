@@ -1,0 +1,20 @@
+# Hyper-V switch setup script
+setup-hyperv-switch.ps1
+
+# Vagrant internal
+.vagrant/
+
+# Windows
+Thumbs.db
+Desktop.ini
+*.lnk
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+*.etl
+
+# NXLog installer
+nxlog-ce*.msi
