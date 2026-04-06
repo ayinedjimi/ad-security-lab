@@ -29,6 +29,10 @@ Vagrant.configure("2") do |config|
   # ════════════════════════════════════════════════════════════
   # DC01 — Domain Controller (Windows Server 2022)
   # ════════════════════════════════════════════════════════════
+  config.vm.synced_folder ".", "/vagrant", type: "smb",
+    smb_username: ENV['VAGRANT_SMB_USERNAME'],
+    smb_password: ENV['VAGRANT_SMB_PASSWORD']
+
   config.vm.define "dc01", primary: true do |dc|
     dc.vm.box = "gusztavvargadr/windows-server-2022-standard"
     dc.vm.hostname = "DC01"
@@ -56,6 +60,7 @@ Vagrant.configure("2") do |config|
       }
     end
 
+    dc.vm.boot_timeout = 600
     dc.vm.network "private_network", bridge: HYPERV_SWITCH
 
     # Phase 1 : Installer AD DS et promouvoir en DC

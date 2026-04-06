@@ -29,8 +29,9 @@ $OUs = @(
 
 foreach ($ou in $OUs) {
     try {
-        New-ADOrganizationalUnit -Name ($ou -replace "OU=([^,]+),.*",'$1') `
-            -Path ($ou -replace "OU=[^,]+,",'') -ErrorAction Stop
+        $ouName = ($ou.Split(',')[0]).Replace('OU=','')
+        $ouParent = $ou.Substring($ou.IndexOf(',') + 1)
+        New-ADOrganizationalUnit -Name $ouName -Path $ouParent -ErrorAction Stop
         Write-Host "  [+] OU: $ou" -ForegroundColor Green
     } catch {
         Write-Host "  [=] OU exists: $ou" -ForegroundColor Yellow
@@ -58,7 +59,7 @@ foreach ($dept in $Departments.Keys) {
     $ouPath = "OU=$dept,OU=Users,OU=StarParrot-Lab,$Domain"
     foreach ($sam in $Departments[$dept]) {
         try {
-            $displayName = ($sam -replace '\.',' ') -replace '(\w)',{$_.Value.ToUpper()}
+            $displayName = (Get-Culture).TextInfo.ToTitleCase(($sam -replace '\.',' '))
             New-ADUser -Name $displayName -SamAccountName $sam `
                 -UserPrincipalName "$sam@$DomainDNS" `
                 -Path $ouPath -AccountPassword $DefaultPwd `
