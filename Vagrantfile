@@ -123,4 +123,58 @@ Vagrant.configure("2") do |config|
       run: "never"
   end
 
+  # ════════════════════════════════════════════════════════════
+  # SRV01 — Windows Server 2025 (Member Server)
+  # ════════════════════════════════════════════════════════════
+  config.vm.define "srv01", autostart: false do |srv|
+    srv.vm.box = "gusztavvargadr/windows-server-2025-standard"
+    srv.vm.hostname = "SRV01"
+
+    srv.vm.communicator = "winrm"
+    srv.winrm.username = "vagrant"
+    srv.winrm.password = "vagrant"
+
+    srv.vm.provider "hyperv" do |hv|
+      hv.vmname = "StarParrot-SRV01"
+      hv.memory = 2048
+      hv.maxmemory = 2048
+      hv.cpus = 2
+      hv.linked_clone = true
+    end
+
+    srv.vm.boot_timeout = 600
+    srv.vm.network "private_network", bridge: HYPERV_SWITCH
+
+    # Joindre au domaine
+    srv.vm.provision "shell", name: "join-domain", path: "scripts/join-domain.ps1",
+      env: { "DC_IP" => DC_IP, "DOMAIN" => DOMAIN, "NETBIOS" => NETBIOS, "SAFE_PASSWORD" => SAFE_PASSWORD }
+  end
+
+  # ════════════════════════════════════════════════════════════
+  # WS02 — Windows 11 Workstation
+  # ════════════════════════════════════════════════════════════
+  config.vm.define "ws02", autostart: false do |ws2|
+    ws2.vm.box = "gusztavvargadr/windows-11"
+    ws2.vm.hostname = "WS02"
+
+    ws2.vm.communicator = "winrm"
+    ws2.winrm.username = "vagrant"
+    ws2.winrm.password = "vagrant"
+
+    ws2.vm.provider "hyperv" do |hv|
+      hv.vmname = "StarParrot-WS02"
+      hv.memory = 2048
+      hv.maxmemory = 2048
+      hv.cpus = 2
+      hv.linked_clone = true
+    end
+
+    ws2.vm.boot_timeout = 600
+    ws2.vm.network "private_network", bridge: HYPERV_SWITCH
+
+    # Joindre au domaine
+    ws2.vm.provision "shell", name: "join-domain", path: "scripts/join-domain.ps1",
+      env: { "DC_IP" => DC_IP, "DOMAIN" => DOMAIN, "NETBIOS" => NETBIOS, "SAFE_PASSWORD" => SAFE_PASSWORD }
+  end
+
 end
