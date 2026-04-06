@@ -26,14 +26,16 @@ Vagrant.configure("2") do |config|
   SVC_PASSWORD  = "St@rP@rr0t!2024"
   HYPERV_SWITCH = "StarParrot-Lab"  # Switch virtuel Hyper-V
 
+  # Disable default synced folder for all VMs
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
   # ════════════════════════════════════════════════════════════
   # DC01 — Domain Controller (Windows Server 2022)
   # ════════════════════════════════════════════════════════════
-  config.vm.synced_folder ".", "/vagrant", type: "smb",
-    smb_username: ENV['VAGRANT_SMB_USERNAME'],
-    smb_password: ENV['VAGRANT_SMB_PASSWORD']
-
   config.vm.define "dc01", primary: true do |dc|
+    dc.vm.synced_folder ".", "/vagrant", type: "smb",
+      smb_username: ENV['VAGRANT_SMB_USERNAME'],
+      smb_password: ENV['VAGRANT_SMB_PASSWORD']
     dc.vm.box = "gusztavvargadr/windows-server-2022-standard"
     dc.vm.hostname = "DC01"
 

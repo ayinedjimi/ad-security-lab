@@ -2,10 +2,10 @@
 # StarParrot Lab — Join Domain
 # Joint cette machine au domaine corp.lab
 
-$dcIP       = $env:DC_IP       ?? "192.168.56.10"
-$domain     = $env:DOMAIN      ?? "corp.lab"
-$netbios    = $env:NETBIOS     ?? "CORP"
-$safePass   = $env:SAFE_PASSWORD ?? "P@ssw0rd!Lab2024"
+$dcIP       = if ($env:DC_IP)       { $env:DC_IP }       else { "192.168.56.10" }
+$domain     = if ($env:DOMAIN)      { $env:DOMAIN }      else { "corp.lab" }
+$netbios    = if ($env:NETBIOS)     { $env:NETBIOS }     else { "CORP" }
+$safePass   = if ($env:SAFE_PASSWORD) { $env:SAFE_PASSWORD } else { "P@ssw0rd!Lab2024" }
 
 Write-Host "=== Jonction au domaine ===" -ForegroundColor Cyan
 Write-Host "  DC: $dcIP | Domain: $domain"
